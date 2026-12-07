@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0b">
+<title>TCE | Weather Biodome</title>
+
+<style>
+:root {
+  --bg: #080d0b;
+  --panel: #101a15;
+  --line: #294332;
+  --green: #a6d52a;
+  --mint: #c9f5b0;
+  --muted: #91a394;
+  --text: #edf5ed;
+  --amber: #f4c66a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -10%, #1b3526, transparent 65%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: auto;
+  padding: 28px 22px 50px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mark {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  font-size: 21px;
+  box-shadow: 0 0 24px #a6d52a26;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.brand h1 {
+  font-size: 17px;
+  letter-spacing: .08em;
+  margin: 3px 0 0;
+}
+
+.status {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.4fr .8fr;
+  gap: 18px;
+}
+
+.panel {
+  background: linear-gradient(145deg, #14221aee, #0c1511f2);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 18px 50px #0005;
+  overflow: hidden;
+}
+
+.dome-panel {
+  padding: 24px;
+  position: relative;
+  min-height: 440px;
+}
+
+.section-kicker {
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.location {
+  font-size: clamp(24px, 4vw, 34px);
+  margin: 7px 0 0;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+/* BIODOME */
+
+.dome {
+  height: 270px;
+  max-width: 590px;
+  margin: 8px auto 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass {
+  position: absolute;
+  inset: 18px 5% 0;
+  border: 2px solid #9bdc9b80;
+  border-bottom: 0;
+  border-radius: 300px 300px 0 0;
+  background: linear-gradient(180deg, #8dcfa51a, #8dcfa505);
+  box-shadow: inset 0 15px 35px #a6d52a0d;
+}
+
+.glass:before {
+  content: "";
+  position: absolute;
+  inset: 12px 12px 0;
+  border: 1px solid #b7efbd20;
+  border-bottom: 0;
+  border-radius: 300px 300px 0 0;
+}
+
+.sun {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff5bd, #f7d977 48%, transparent 72%);
+  top: 48px;
+  left: 25%;
+  filter: drop-shadow(0 0 24px #ffda72aa);
+  transition: .7s;
+  animation: glow 4s infinite alternate;
+}
+
+@keyframes glow {
+  from { filter: drop-shadow(0 0 12px #ffda72aa); }
+  to { filter: drop-shadow(0 0 30px #ffda72); }
+}
+
+.cloud {
+  position: absolute;
+  top: 88px;
+  left: 48%;
+  width: 116px;
+  height: 34px;
+  border-radius: 30px;
+  background: #d8e8d9;
+  opacity: .9;
+  filter: drop-shadow(0 5px 12px #0005);
+  transition: .7s;
+  animation: drift 8s ease-in-out infinite alternate;
+}
+
+.cloud:before, .cloud:after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud:before {
+  width: 49px;
+  height: 49px;
+  left: 18px;
+  top: -23px;
+}
+
+.cloud:after {
+  width: 39px;
+  height: 39px;
+  right: 18px;
+  top: -15px;
+}
+
+.cloud.two {
+  top: 138px;
+  left: 18%;
+  transform: scale(.55);
+  opacity: .42;
+}
+
+@keyframes drift {
+  from { margin-left: -8px; }
+  to { margin-left: 15px; }
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s;
+}
+
+.rain i {
+  position: absolute;
+  top: 145px;
+  width: 2px;
+  height: 19px;
+  background: linear-gradient(transparent, #9ad8f3);
+  animation: fall 1s linear infinite;
+}
+
+.rain i:nth-child(1) { left: 28%; }
+.rain i:nth-child(2) { left: 35%; animation-delay: -.7s; }
+.rain i:nth-child(3) { left: 44%; animation-delay: -.4s; }
+.rain i:nth-child(4) { left: 53%; animation-delay: -.9s; }
+.rain i:nth-child(5) { left: 61%; animation-delay: -.1s; }
+.rain i:nth-child(6) { left: 70%; animation-delay: -.5s; }
+.rain i:nth-child(7) { left: 77%; animation-delay: -.8s; }
+
+@keyframes fall {
+  to {
+    transform: translateY(105px);
+    opacity: 0;
+  }
+}
+
+.horizon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  background: linear-gradient(180deg, transparent, #233c2caa);
+  border-top: 1px solid #b2e5a833;
+}
+
+.hill {
+  position: absolute;
+  bottom: 0;
+  width: 70%;
+  height: 72px;
+  background: linear-gradient(180deg, #385d36, #162c20);
+  border-radius: 70% 70% 0 0;
+}
+
+.hill.left {
+  left: -7%;
+  transform: rotate(-5deg);
+}
+
+.hill.right {
+  right: -8%;
+  height: 55px;
+  background: linear-gradient(180deg, #527548, #1b3423);
+  transform: rotate(5deg);
+}
+
+.dome-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.big-temp {
+  font-size: 58px;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.condition {
+  font-size: 15px;
+  margin-top: 7px;
+}
+
+.mini {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  text-align: right;
+}
+
+/* WEATHER METRICS */
+
+.side {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.metric {
+  padding: 15px 0;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.metric:last-child { border: 0; }
+
+.metric-label {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.metric-value {
+  font-size: 26px;
+  margin-top: 5px;
+}
+
+.metric-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* FORECAST */
+
+.section {
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section h2 {
+  font-size: 15px;
+  letter-spacing: .04em;
+  margin: 0;
+}
+
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 9px;
+}
+
+.day {
+  padding: 14px 8px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  text-align: center;
+  background: #ffffff05;
+}
+
+.day .name {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.day .symbol {
+  font-size: 22px;
+  margin: 11px 0;
+}
+
+.day .chance {
+  font-size: 11px;
+  color: var(--mint);
+}
+
+.day .temps {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.day .low { color: var(--muted); }
+
+button {
+  border: 1px solid #547b36;
+  background: #a6d52a14;
+  color: var(--mint);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { background: #a6d52a26; }
+button:disabled { opacity: .5; cursor: wait; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 18px;
+}
+
+@media(max-width:760px) {
+  .hero { grid-template-columns: 1fr; }
+  .side {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 18px;
+  }
+  .metric { padding: 12px 0; }
+  .forecast { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media(max-width:430px) {
+  .wrap { padding: 18px 13px 35px; }
+  .dome-panel, .side, .section { padding: 17px; }
+  .forecast { grid-template-columns: repeat(2, 1fr); }
+  .dome { height: 245px; }
+  .big-temp { font-size: 48px; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">◉</div>
+    <div>
+      <div class="eyebrow">TCE Atmospheric Systems</div>
+      <h1>WEATHER BIODOME</h1>
+    </div>
+  </div>
+  <div class="status">
+    <span class="dot"></span>
+    <span id="status">Connecting...</span>
+  </div>
+</header>
+
+<main>
+
+<div class="hero">
+
+<section class="panel dome-panel">
+
+  <div class="section-kicker">
+    Live environment · Local observation
+  </div>
+
+  <h2 class="location">San Francisco, CA</h2>
+
+  <div class="sub" id="updated">
+    Pacific time · Forecast loading
+  </div>
+
+  <div class="dome">
+    <div class="glass"></div>
+    <div class="sun" id="sun"></div>
+    <div class="cloud" id="cloud"></div>
+    <div class="cloud two"></div>
+
+    <div class="rain" id="rain">
+      <i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i>
+    </div>
+
+    <div class="hill left"></div>
+    <div class="hill right"></div>
+    <div class="horizon"></div>
+  </div>
+
+  <div class="dome-footer">
+    <div>
+      <div class="big-temp" id="temp">--°</div>
+      <div class="condition" id="condition">
+        Loading conditions...
+      </div>
+    </div>
+
+    <div class="mini">
+      <div>FEELS LIKE <b id="feels">--°</b></div>
+      <div>HIGH / LOW <b id="highlow">--° / --°</b></div>
+    </div>
+  </div>
+
+</section>
+
+<aside class="panel side">
+
+  <div class="metric">
+    <div class="metric-label">Precipitation chance</div>
+    <div class="metric-value" id="precip">--%</div>
+    <div class="metric-note">Today · Probability</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">Wind speed</div>
+    <div class="metric-value" id="wind">-- mph</div>
+    <div class="metric-note" id="winddir">Surface wind</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">Humidity</div>
+    <div class="metric-value" id="humidity">--%</div>
+    <div class="metric-note">Relative humidity</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">UV Index</div>
+    <div class="metric-value" id="uv">--</div>
+    <div class="metric-note">Maximum forecast today</div>
+  </div>
+
+</aside>
+</div>
+
+<section class="panel section">
+
+  <div class="section-head">
+    <h2>7-DAY DOME OUTLOOK</h2>
+    <button id="refresh">↻ Refresh</button>
+  </div>
+
+  <div class="forecast" id="forecast">
+    <div class="day">Retrieving forecast...</div>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="foot">
+  <span>DATA: OPEN-METEO · SAN FRANCISCO</span>
+  <span id="sourceNote">
+    Refresh for updated weather data.
+  </span>
+  <span>© TCE WEATHER LAB</span>
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const weatherText = code => ({
+  0:"Clear sky",
+  1:"Mainly clear",
+  2:"Partly cloudy",
+  3:"Overcast",
+  45:"Fog",
+  48:"Rime fog",
+  51:"Light drizzle",
+  53:"Drizzle",
+  55:"Dense drizzle",
+  61:"Light rain",
+  63:"Rain",
+  65:"Heavy rain",
+  71:"Light snow",
+  73:"Snow",
+  75:"Heavy snow",
+  80:"Rain showers",
+  81:"Showers",
+  82:"Heavy showers",
+  95:"Thunderstorm",
+  96:"Thunderstorm · hail",
+  99:"Heavy thunderstorm"
+})[code] || "Variable conditions";
+
+const symbol = code => {
+  if (code <= 1) return "☀️";
+  if (code === 2) return "🌤️";
+  if (code === 3) return "☁️";
+  if ([45,48].includes(code)) return "🌫️";
+  if ([51,53,55,61,63,65,80,81,82].includes(code))
+    return "🌧️";
+  if ([71,73,75].includes(code)) return "🌨️";
+  return "⛈️";
+};
+
+const dayName = date =>
+  new Date(date + "T12:00:00")
+  .toLocaleDateString("en-US", {weekday:"short"});
+
+async function loadWeather() {
+
+  $("status").textContent = "Updating forecast...";
+  $("refresh").disabled = true;
+
+  try {
+
+    const url =
+      "https://api.open-meteo.com/v1/forecast" +
+      "?latitude=37.7749" +
+      "&longitude=-122.4194" +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max" +
+      "&temperature_unit=fahrenheit" +
+      "&wind_speed_unit=mph" +
+      "&timezone=America%2FLos_Angeles" +
+      "&forecast_days=7";
+
+    const response = await fetch(url, {
+      cache: "no-store"
+    });
+
+    if (!response.ok)
+      throw new Error("Weather service unavailable");
+
+    const data = await response.json();
+
+    const current = data.current;
+    const daily = data.daily;
+
+    // CURRENT CONDITIONS
+
+    $("temp").textContent =
+      Math.round(current.temperature_2m) + "°";
+
+    $("condition").textContent =
+      weatherText(current.weather_code);
+
+    $("feels").textContent =
+      Math.round(current.apparent_temperature) + "°";
+
+    $("highlow").textContent =
+      Math.round(daily.temperature_2m_max[0]) +
+      "° / " +
+      Math.round(daily.temperature_2m_min[0]) +
+      "°";
+
+    $("precip").textContent =
+      (daily.precipitation_probability_max[0] ?? 0) + "%";
+
+    $("wind").textContent =
+      Math.round(current.wind_speed_10m) + " mph";
+
+    $("winddir").textContent =
+      "Direction " +
+      Math.round(current.wind_direction_10m) + "°";
+
+    $("humidity").textContent =
+      Math.round(current.relative_humidity_2m) + "%";
+
+    $("uv").textContent =
+      Number(daily.uv_index_max[0]).toFixed(1);
+
+    $("updated").textContent =
+      "Pacific time · Updated " +
+      new Date(current.time).toLocaleString("en-US", {
+        weekday:"short",
+        hour:"numeric",
+        minute:"2-digit"
+      });
+
+    $("status").textContent = "Live forecast connected";
+
+    // BIODOME ANIMATION
+
+    const wet =
+      [51,53,55,61,63,65,80,81,82,95,96,99]
+      .includes(current.weather_code) ||
+      current.precipitation > 0;
+
+    $("rain").style.opacity = wet ? ".95" : "0";
+    $("cloud").style.left = wet ? "37%" : "48%";
+    $("sun").style.opacity = wet ? ".2" : "1";
+
+    $("cloud").style.opacity =
+      wet ? "1" :
+      current.weather_code === 0 ? ".2" : ".9";
+
+    // SEVEN-DAY FORECAST
+
+    $("forecast").innerHTML =
+      daily.time.map((date, i) => {
+
+        return `
+          <div class="day">
+            <div class="name">
+              ${i === 0 ? "TODAY" : dayName(date).toUpperCase()}
+            </div>
+
+            <div class="symbol">
+              ${symbol(daily.weather_code[i])}
+            </div>
+
+            <div class="chance">
+              ${daily.precipitation_probability_max[i] ?? 0}% rain
+            </div>
+
+            <div class="temps">
+              <b>${Math.round(daily.temperature_2m_max[i])}°</b>
+              <span class="low">
+                ${Math.round(daily.temperature_2m_min[i])}°
+              </span>
+            </div>
+          </div>
+        `;
+
+      }).join("");
+
+    $("sourceNote").textContent =
+      "Forecast powered by Open-Meteo.";
+
+  } catch(error) {
+
+    console.error(error);
+
+    $("status").textContent =
+      "Forecast connection unavailable";
+
+    $("condition").textContent =
+      "Unable to load live weather";
+
+    $("sourceNote").textContent =
+      "Check your internet connection and refresh.";
+
+    $("forecast").innerHTML =
+      '<div style="color:#f4c66a">' +
+      'Live forecast unavailable. Please try again.' +
+      '</div>';
+
+  } finally {
+
+    $("refresh").disabled = false;
+
+  }
+
+}
+
+// REFRESH BUTTON
+
+$("refresh").addEventListener("click", loadWeather);
+
+// INITIAL WEATHER REQUEST
+
+loadWeather();
+
+// AUTOMATIC REFRESH EVERY 15 MINUTES
+
+setInterval(loadWeather, 15 * 60 * 1000);
+
+</script>
+</body>
+</html>
