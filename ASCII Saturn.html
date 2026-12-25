@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASCII Saturn</title>
+<meta name="claude:search" content="An animation of Saturn and its rings drawn in text characters on a dark canvas, turning in a continuous loop. Also called ASCII art Saturn or a rotating ringed planet.">
+<style>
+:root{color-scheme:dark;--bg:#07070c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg)}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Saturn and its rings turning, drawn in text characters"></canvas>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const RAMP = '.,-~:;=!*#$@';
+let W, H, cw, ch, scale;
+
+function resize() {
+  const d = devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * d; cv.height = H * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  const fs = Math.max(7, Math.min(13, W / 90));
+  g.font = fs + 'px ui-monospace, Menlo, Consolas, monospace';
+  g.textBaseline = 'top';
+  cw = g.measureText('M').width; ch = fs;
+  scale = Math.min(W / 4.9, H / 3.2);
+}
+addEventListener('resize', resize);
+resize();
+
+const tilt = 0.42, roll = -0.3;
+const ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
+// view space -> planet space
+function local(x, y, z) {
+  const x1 = x * cr + y * sr, y1 = -x * sr + y * cr;
+  return [x1, y1 * ct + z * st, -y1 * st + z * ct];
+}
+const L = local(-0.65, 0.45, 0.61);
+const D = local(0, 0, -1);
+
+function ringDensity(r) {
+  if (r < 1.28 || r > 2.3) return 0;
+  if (r > 1.93 && r < 2.02) return 0;        // Cassini division
+  if (r < 1.52) return 0.35;                 // faint inner ring
+  if (r < 1.93) return 0.95;
+  return 0.65;
+}
+
+// does a ray from p toward the light hit the planet?
+function inPlanetShadow(p) {
+  const b = p[0]*L[0] + p[1]*L[1] + p[2]*L[2];
+  return b < 0 && b*b - (p[0]*p[0] + p[1]*p[1] + p[2]*p[2] - 1) > 0;
+}
+
+function frame(ms) {
+  const spin = (ms / 24000 % 1) * Math.PI * 2;
+  g.clearRect(0, 0, W, H);
+  for (let row = 0; row * ch < H; row++) {
+    for (let col = 0; col * cw < W; col++) {
+      const x = (col * cw + cw / 2 - W / 2) / scale;
+      const y = -(row * ch + ch / 2 - H / 2) / scale;
+      const o = local(x, y, 10);
+
+      let tS = Infinity, tR = Infinity, ring, dens;
+      const b = o[0]*D[0] + o[1]*D[1] + o[2]*D[2];
+      const disc = b*b - (o[0]*o[0] + o[1]*o[1] + o[2]*o[2] - 1);
+      if (disc > 0) tS = -b - Math.sqrt(disc);
+      const t = -o[1] / D[1];
+      const q = [o[0] + D[0]*t, 0, o[2] + D[2]*t];
+      const r = Math.hypot(q[0], q[2]);
+      dens = ringDensity(r);
+      if (dens) { tR = t; ring = q; }
+
+      let lum, color;
+      if (tR < tS) {
+        const a = Math.atan2(ring[2], ring[0]) + spin * 2;
+        lum = dens * (0.75 + 0.15 * Math.sin(r * 45) + 0.1 * Math.sin(a * 7 + r * 9));
+        if (inPlanetShadow(ring)) lum *= 0.18;
+        color = `hsl(36 35% ${30 + lum * 50}%)`;
+      } else if (tS < Infinity) {
+        const p = [o[0] + D[0]*tS, o[1] + D[1]*tS, o[2] + D[2]*tS];
+        lum = Math.max(0, p[0]*L[0] + p[1]*L[1] + p[2]*L[2]);
+        const lon = Math.atan2(p[2], p[0]) + spin;
+        const lat = p[1];
+        const band = Math.sin(lat * 19 + 0.6 * Math.sin(lon * 3)) * 0.14 + Math.sin(lon * 5 + lat * 8) * 0.06;
+        lum = 0.08 + lum * (0.85 + band);
+        const s = -p[1] / L[1];
+        if (s > 0 && ringDensity(Math.hypot(p[0] + L[0]*s, p[2] + L[2]*s)) > 0.5) lum *= 0.35;
+        color = `hsl(${34 + band * 60} 70% ${22 + lum * 55}%)`;
+      } else {
+        const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453;
+        const h = n - Math.floor(n);
+        if (h > 0.993) {
+          g.fillStyle = `rgba(190,200,255,${0.3 + 0.3 * Math.sin(ms / 700 + h * 9000)})`;
+          g.fillText('.', col * cw, row * ch);
+        }
+        continue;
+      }
+      g.fillStyle = color;
+      g.fillText(RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length)))], col * cw, row * ch);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
